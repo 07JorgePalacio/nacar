@@ -8,7 +8,7 @@ paginas y componentes → hooks → servicios → API
 
 - `src/funciones/<tema>/`: todo lo de un tema junto (`Pagina*.tsx`, componentes, `hooks.ts`, `servicio.ts`).
 - `src/compartido/`: cliente HTTP, componentes base y utilidades usadas por dos temas o más.
-- Un tema no importa archivos internos de otro. Lo común sube a `compartido/`.
+- Un tema no importa archivos internos de otro. Lo común sube a `compartido/`. Si un tema ofrece un componente a otros, lo exporta en su `index.ts`.
 - Solo los archivos `servicio.ts` llaman a la API, con `compartido/api.ts`. Solo los `hooks.ts` usan TanStack Query.
 
 ## Reglas

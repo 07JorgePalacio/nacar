@@ -3,9 +3,10 @@ import type { RepoSedes, SedeGuardada } from '../../aplicacion/puertos/sedes.ts'
 import type { Db } from './conexion.ts';
 import type { Fila } from './esquema.ts';
 
-const aSede = (s: Fila<'sedes'>): SedeGuardada => ({
+const aSede = (s: Fila<'sedes'> & { negocio: string }): SedeGuardada => ({
   id: s.id,
   empresaId: s.empresa_id,
+  negocio: s.negocio,
   nombre: s.nombre,
   slug: s.slug,
   direccion: s.direccion,
@@ -26,14 +27,20 @@ const aSede = (s: Fila<'sedes'>): SedeGuardada => ({
   versionPolitica: s.version_politica,
 });
 
+const consulta = (db: Db) =>
+  db
+    .selectFrom('sedes as s')
+    .innerJoin('empresas as e', 'e.id', 's.empresa_id')
+    .selectAll('s')
+    .select('e.nombre as negocio');
+
 export const crearRepoSedes = (db: Db): RepoSedes => ({
   async porId(empresaId, id) {
-    const s = await db
-      .selectFrom('sedes')
-      .selectAll()
-      .where('empresa_id', '=', empresaId)
-      .where('id', '=', id)
-      .executeTakeFirst();
+    const s = await consulta(db).where('s.empresa_id', '=', empresaId).where('s.id', '=', id).executeTakeFirst();
+    return s ? aSede(s) : null;
+  },
+  async porSlug(slug) {
+    const s = await consulta(db).where('s.slug', '=', slug).executeTakeFirst();
     return s ? aSede(s) : null;
   },
 });

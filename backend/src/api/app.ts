@@ -76,7 +76,7 @@ export const crearApp = async (o: OpcionesApp) => {
       await v1.register(rutasPagos(o.casos));
       await v1.register(rutasSeries(o.casos));
       await v1.register(rutasBloqueos(o.casos));
-      await v1.register(rutasPublico(o.casos));
+      await v1.register(rutasPublico(o.casos, o.cookieSegura));
     },
     { prefix: '/v1' },
   );
