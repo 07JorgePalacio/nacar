@@ -1,0 +1,70 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, staging]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BD_PRUEBAS_URL: postgres://nacar:nacar_local@127.0.0.1:5544/postgres
+jobs:
+  estatico:
+    name: Lint, tipos, build y dependencias
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run tipos
+      - run: npm run construir
+      - run: npm audit --omit=dev --audit-level=high
+  pruebas:
+    name: Pruebas unitarias e integración
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services: &bd
+      bd:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: nacar
+          POSTGRES_PASSWORD: nacar_local
+          POSTGRES_DB: nacar
+        ports: ['5544:5432']
+        options: >-
+          --health-cmd "pg_isready -U nacar -d nacar" --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run pruebas
+  e2e:
+    name: Punta a punta
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services: *bd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx -w e2e playwright install --with-deps chromium
+      - run: npm run e2e

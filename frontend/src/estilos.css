@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Concha por fuera: verde mar profundo. Por dentro: marfil y coral. */
+  --color-fondo: #f5f4f0;
+  --color-papel: #ffffff;
+  --color-linea: #dcdad2;
+  --color-tinta: #1b2726;
+  --color-tenue: #56625f;
+  --color-mar: #123b3a;
+  --color-mar-claro: #e3ecea;
+  --color-coral: #a8402f;
+  --color-coral-claro: #f8e6e1;
+  --color-ambar: #7a4b00;
+  --color-ambar-claro: #faedd2;
+  --color-bien: #1f6b41;
+  --color-bien-claro: #e0f0e5;
+  --radius-pieza: 0.75rem;
+}
+
+@layer base {
+  body {
+    @apply bg-fondo text-tinta font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-coral);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  dialog::backdrop {
+    background: rgb(18 59 58 / 0.45);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
