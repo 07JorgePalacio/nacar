@@ -17,9 +17,61 @@ const aUsuario = (f: Fila<'usuarios'>): UsuarioGuardado => ({
 });
 
 export const crearRepoUsuarios = (db: Db): RepoUsuarios => ({
+  async listar(empresaId) {
+    const filas = await db
+      .selectFrom('usuarios')
+      .selectAll()
+      .where('empresa_id', '=', empresaId)
+      .orderBy('activo', 'desc')
+      .orderBy('nombre')
+      .orderBy('id')
+      .execute();
+    return filas.map(aUsuario);
+  },
+  async porId(empresaId, id) {
+    const f = await db
+      .selectFrom('usuarios')
+      .selectAll()
+      .where('empresa_id', '=', empresaId)
+      .where('id', '=', id)
+      .executeTakeFirst();
+    return f ? aUsuario(f) : null;
+  },
   async porCorreo(correo) {
     const f = await db.selectFrom('usuarios').selectAll().where('correo', '=', correo).executeTakeFirst();
     return f ? aUsuario(f) : null;
+  },
+  async insertar(empresaId, d) {
+    const { id } = await db
+      .insertInto('usuarios')
+      .values({
+        empresa_id: empresaId,
+        nombre: d.nombre,
+        correo: d.correo,
+        clave_hash: d.claveHash,
+        rol: d.rol,
+        profesional_id: d.profesionalId,
+      })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    return id;
+  },
+  async actualizar(empresaId, id, d) {
+    const valores = {
+      nombre: d.nombre,
+      clave_hash: d.claveHash,
+      rol: d.rol,
+      profesional_id: d.profesionalId,
+      activo: d.activo,
+    };
+    if (Object.values(valores).every((v) => v === undefined)) return true;
+    const r = await db
+      .updateTable('usuarios')
+      .set(valores)
+      .where('empresa_id', '=', empresaId)
+      .where('id', '=', id)
+      .executeTakeFirst();
+    return r.numUpdatedRows === 1n;
   },
   async registrarFallo(id, limite, bloquearHasta) {
     await db
@@ -60,5 +112,8 @@ export const crearRepoUsuarios = (db: Db): RepoUsuarios => ({
   },
   async borrarSesion(tokenHash) {
     await db.deleteFrom('sesiones').where('token_hash', '=', tokenHash).execute();
+  },
+  async borrarSesionesDeUsuario(usuarioId) {
+    await db.deleteFrom('sesiones').where('usuario_id', '=', usuarioId).execute();
   },
 });
