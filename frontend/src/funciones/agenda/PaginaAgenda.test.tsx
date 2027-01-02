@@ -191,7 +191,8 @@ describe('PaginaAgenda', () => {
     await u.click(screen.getByRole('button', { name: 'Cerrar' }));
 
     await u.click(screen.getAllByRole('button', { name: /María López, Laminado de cejas, Confirmada/ })[0]!);
-    expect(screen.getByRole('heading', { name: 'Cita' })).toBeVisible();
+    expect(screen.getByRole('dialog')).toBeVisible();
+    expect(llamadas.some((l) => l.ruta === `/v1/citas/${CITA_MULTI.id}`)).toBe(true);
   });
 
   it('muestra selector de sede con varias sedes y cambia a vista semana pidiendo lunes a domingo', async () => {
