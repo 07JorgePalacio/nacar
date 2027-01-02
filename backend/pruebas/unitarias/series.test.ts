@@ -203,7 +203,9 @@ describe('propiedades de fechasDeSerie', () => {
       diasSemana: fc.constant([] as number[]),
       fin: fc.oneof(
         fc.integer({ min: 1, max: MAX_CITAS_SERIE }).map((veces) => ({ tipo: 'veces' as const, veces })),
-        fc.integer({ min: 0, max: 60 }).map((d) => ({ tipo: 'fecha' as const, fecha: sumarDias(fecha, d) })),
+        fc
+          .integer({ min: 0, max: MAX_CITAS_SERIE - 1 })
+          .map((d) => ({ tipo: 'fecha' as const, fecha: sumarDias(fecha, d) })),
       ),
     });
     const reglaSemana: fc.Arbitrary<ReglaSerie> = fc.record({
@@ -215,7 +217,9 @@ describe('propiedades de fechasDeSerie', () => {
       ),
       fin: fc.oneof(
         fc.integer({ min: 1, max: 12 }).map((veces) => ({ tipo: 'veces' as const, veces })),
-        fc.integer({ min: 0, max: 120 }).map((d) => ({ tipo: 'fecha' as const, fecha: sumarDias(fecha, d) })),
+        fc
+          .integer({ min: 0, max: MAX_CITAS_SERIE - 1 })
+          .map((d) => ({ tipo: 'fecha' as const, fecha: sumarDias(fecha, d) })),
       ),
     });
     const reglaMes: fc.Arbitrary<ReglaSerie> = fc.record({
@@ -230,8 +234,8 @@ describe('propiedades de fechasDeSerie', () => {
     return fc.tuple(fc.constant(fecha), fc.oneof(reglaDia, reglaSemana, reglaMes));
   });
 
-  it('produce fechas únicas, en orden estrictamente creciente, empezando en fecha y con el conteo exacto', () => {
-    fc.assert(
+  it('produce fechas únicas, en orden estrictamente creciente, empezando en fecha y con el conteo exacto', async () => {
+    await fc.assert(
       fc.property(reglaValidaArb, ([fecha, regla]) => {
         const fechas = fechasDeSerie(fecha, regla);
         expect(fechas[0]).toBe(fecha);

@@ -56,6 +56,12 @@ export default ts.config(
       ],
     },
   },
+  {
+    // Un `await` olvidado en el servidor o en una prueba esconde el fallo. Necesita los tipos.
+    files: ['backend/**/*.ts', 'e2e/**/*.ts'],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    rules: { '@typescript-eslint/no-floating-promises': 'error' },
+  },
   { files: ['backend/src/herramientas/**'], rules: { 'no-console': 'off' } },
   {
     files: ['frontend/**'],

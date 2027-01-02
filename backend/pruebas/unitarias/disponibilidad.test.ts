@@ -216,8 +216,8 @@ describe('propiedades', () => {
     fc.record({ inicio: fc.integer({ min: 480, max: 1100 }), minutos: fc.integer({ min: 5, max: 180 }) }),
     { maxLength: 8 },
   );
-  it('ningún hueco se cruza con lo ocupado ni sale del horario, y planear coincide con huecos', () => {
-    fc.assert(
+  it('ningún hueco se cruza con lo ocupado ni sale del horario, y planear coincide con huecos', async () => {
+    await fc.assert(
       fc.property(ocupaciones, fc.constantFrom('corto', 'largo', 'pose'), (lista, id) => {
         const a = agenda({
           ocupaciones: lista.map((o) => ({
