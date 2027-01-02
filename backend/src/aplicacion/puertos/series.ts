@@ -1,3 +1,15 @@
+import type { ReglaSerie } from '@nacar/contratos';
+
+export type NuevaSerie = {
+  empresaId: string;
+  sedeId: string;
+  regla: ReglaSerie;
+  solicitadas: number;
+  omitidas: string[];
+  creadaEn: Date;
+};
+
 /** Repositorio de series. Toda consulta filtra por `empresaId`. */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface RepoSeries {}
+export interface RepoSeries {
+  insertar(nueva: NuevaSerie): Promise<string>;
+}
