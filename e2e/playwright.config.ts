@@ -25,7 +25,8 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: 'npm run dev -w frontend -- --port 5190',
+      // Prueba la versión construida, que es la que se publica.
+      command: 'npm run construir -w frontend && npm exec -w frontend -- vite preview --port 5190 --strictPort',
       cwd: '..',
       url: WEB,
       env: { API_URL: API },

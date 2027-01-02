@@ -1,4 +1,4 @@
-import type { Conflicto, Fase, Tramo } from '@nacar/contratos';
+import { MAX_COP, type Conflicto, type Fase, type Tramo } from '@nacar/contratos';
 import { conflicto, ErrorNegocio } from './errores.ts';
 import { aInstante, aLocal, diaSemana, diasEntre, minutosEntre, sumarDias, sumarMinutos } from './tiempo.ts';
 import type {
@@ -279,13 +279,16 @@ export const crearMotor = (agenda: Agenda) => {
     const desde = enDia(fecha, hora);
     const s = resolver(pedidos, desde, fecha);
     const hasta = s.servicios.at(-1)!.hasta;
+    const precioTotalCop = s.servicios.reduce((n, x) => n + x.precioCop, 0);
+    if (precioTotalCop > MAX_COP)
+      throw new ErrorNegocio('LIMITE_SUPERADO', 'El precio total de la cita supera el máximo permitido.');
     return {
       desde,
       hasta,
       servicios: s.servicios,
       conflictos: [...conflictosGenerales({ desde, hasta }, fecha, opciones), ...s.conflictos],
       duracionMin: minutosEntre(desde, hasta),
-      precioTotalCop: s.servicios.reduce((n, x) => n + x.precioCop, 0),
+      precioTotalCop,
       anticipoCop: pedidos.reduce((n, p) => n + calcularAnticipo(servicios.get(p.servicioId)!), 0),
     };
   };

@@ -44,9 +44,10 @@ export const conflictoDeCliente = async (
   empresaId: string,
   clienteId: string,
   x: Intervalo,
+  ahora: Date,
   excluirCitaId: string | null = null,
 ): Promise<Conflicto[]> => {
-  const citaId = await repos.citas.cruceDeCliente(empresaId, clienteId, x, excluirCitaId);
+  const citaId = await repos.citas.cruceDeCliente(empresaId, clienteId, x, excluirCitaId, ahora);
   return citaId ? [conflicto('cliente_ocupado', 'La clienta ya tiene otra cita a esa hora.', { citaId })] : [];
 };
 

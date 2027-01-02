@@ -83,12 +83,13 @@ export interface RepoCitas {
   liberar(id: string): Promise<void>;
   /** Vuelve a ocupar la agenda con el plan guardado. */
   ocupar(cita: CitaGuardada): Promise<void>;
-  /** Otra cita activa de la clienta que se cruza con el intervalo. */
+  /** Otra cita activa de la clienta que se cruza con el intervalo. Un anticipo vencido en `ahora` no cuenta. */
   cruceDeCliente(
     empresaId: string,
     clienteId: string,
     x: Intervalo,
     excluirCitaId: string | null,
+    ahora: Date,
   ): Promise<string | null>;
   clienteExiste(empresaId: string, clienteId: string): Promise<boolean>;
   anotar(movimiento: NuevoMovimiento): Promise<void>;

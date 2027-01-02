@@ -9,6 +9,7 @@ import { z } from 'zod';
 import type { BusEventos } from '../aplicacion/puertos/index.ts';
 import type { Casos } from '../contenedor.ts';
 import { registrarErrores } from './errores.ts';
+import { rechazarTextoInvalido } from './texto.ts';
 import { rutasEventos } from './eventos.ts';
 import { protegerRutas, rutasSesion } from './sesion.ts';
 import { rutasSedes } from './sedes.ts';
@@ -56,6 +57,7 @@ export const crearApp = async (o: OpcionesApp) => {
     transform: jsonSchemaTransform,
   });
   protegerRutas(app, o.casos);
+  rechazarTextoInvalido(app);
   await app.register(swaggerUi, { routePrefix: '/documentacion' });
   app.get(
     '/salud',
@@ -76,7 +78,7 @@ export const crearApp = async (o: OpcionesApp) => {
       await v1.register(rutasPagos(o.casos));
       await v1.register(rutasSeries(o.casos));
       await v1.register(rutasBloqueos(o.casos));
-      await v1.register(rutasPublico(o.casos));
+      await v1.register(rutasPublico(o.casos, o.cookieSegura));
     },
     { prefix: '/v1' },
   );
