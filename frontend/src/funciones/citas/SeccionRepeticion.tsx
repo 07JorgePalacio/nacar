@@ -90,7 +90,7 @@ export const SeccionRepeticion = ({
               return (
                 <label
                   key={dia}
-                  className={`rounded-pieza border-linea grid min-h-11 min-w-12 cursor-pointer place-items-center border px-3 text-sm font-medium ${marcado ? 'border-mar bg-mar text-white' : 'bg-papel text-tinta'}`}
+                  className={`rounded-pieza border-linea relative grid min-h-11 min-w-12 cursor-pointer place-items-center border px-3 text-sm font-medium ${marcado ? 'border-mar bg-mar text-white' : 'bg-papel text-tinta'}`}
                 >
                   <input
                     type="checkbox"
@@ -166,10 +166,7 @@ export const SeccionRepeticion = ({
               const omitida = omitirFechas.includes(o.fecha);
               const tieneConflicto = !o.disponible;
               return (
-                <li
-                  key={o.fecha}
-                  className={`rounded-pieza border-linea bg-papel grid gap-2 border p-3 text-sm ${omitida ? 'opacity-65' : ''}`}
-                >
+                <li key={o.fecha} className="rounded-pieza border-linea bg-papel grid gap-2 border p-3 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       {omitida ? (

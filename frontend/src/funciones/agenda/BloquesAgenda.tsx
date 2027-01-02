@@ -108,6 +108,8 @@ export const TarjetaBloque = ({
   const ancho = 100 / elemento.totalColumnas;
   const izquierda = elemento.columna * ancho;
   const compacto = height < 48;
+  // Una cita de 45 minutos solo tiene alto para dos líneas.
+  const dosLineas = height < 60;
 
   const estiloCaja = {
     top: `${top}px`,
@@ -154,19 +156,25 @@ export const TarjetaBloque = ({
         borderLeftColor: nicho.color,
       }}
       aria-label={`${elemento.horaTexto}, ${clienta}, ${elemento.servicio.nombre}, ${estado}`}
-      className="absolute z-10 overflow-hidden rounded-lg border border-black/10 border-l-4 px-2 py-1 text-left shadow-xs transition-brightness hover:brightness-95"
+      className="@container absolute z-10 flex flex-col justify-start overflow-hidden rounded-lg border border-black/10 border-l-4 px-2 py-1 text-left shadow-xs transition-brightness hover:brightness-95"
     >
       {compacto ? (
         <p className="truncate text-xs leading-tight font-semibold">
           {elemento.horaTexto} · {clienta} · {elemento.servicio.nombre} · {estado}
         </p>
       ) : (
-        <div className="grid gap-0.5 text-xs leading-tight">
+        <div className="grid grid-cols-1 gap-0.5 text-xs leading-tight">
           <div className="flex items-center justify-between gap-1">
-            <span className="truncate font-bold">{elemento.horaTexto}</span>
-            <span className="shrink-0 rounded bg-white/75 px-1.5 py-0.5 text-[11px] font-semibold">{estado}</span>
+            <span className="truncate font-bold">
+              {elemento.horaTexto}
+              {dosLineas && ` · ${clienta}`}
+            </span>
+            {/* En columnas angostas no cabe: el estado queda en el nombre accesible y en el detalle. */}
+            <span className="hidden shrink-0 rounded bg-white/75 px-1.5 py-0.5 text-[11px] font-semibold @[10rem]:inline">
+              {estado}
+            </span>
           </div>
-          <p className="truncate font-semibold">{clienta}</p>
+          {!dosLineas && <p className="truncate font-semibold">{clienta}</p>}
           <p className="truncate opacity-90">{elemento.servicio.nombre}</p>
         </div>
       )}
@@ -183,7 +191,7 @@ export const ColumnaHoras = ({ rango }: { rango: RangoMinutos }) => {
         <span
           key={m}
           style={{ top: `${minutosAPosicion(m, rango.inicio)}px` }}
-          className="text-tenue absolute right-2 -translate-y-1/2 text-xs font-medium"
+          className="text-tenue absolute right-2 -translate-y-1/2 text-xs font-medium whitespace-nowrap"
         >
           {m === 0 ? textoHora('00:00') : textoHora(horaDe(m))}
         </span>

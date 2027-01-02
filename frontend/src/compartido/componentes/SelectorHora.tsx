@@ -8,7 +8,7 @@ const PARTES = [
   { nombre: 'Noche', incluye: (hora: string) => hora >= '18:00' },
 ];
 const OPCION =
-  'rounded-pieza border-linea has-checked:border-mar has-checked:bg-mar cursor-pointer border text-center has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2';
+  'rounded-pieza border-linea relative has-checked:border-mar has-checked:bg-mar cursor-pointer border text-center has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2';
 
 type Props = {
   dias: RespuestaHuecos['dias'];
@@ -26,8 +26,9 @@ export const SelectorHora = ({ dias, elegido, alElegir }: Props) => {
     dias.find((d) => d.disponible);
   if (!dia) return <p role="status">No hay horas libres en estas fechas.</p>;
   return (
-    <div className="grid gap-4">
-      <fieldset>
+    // `contain-inline-size`: la fila de días se desplaza sola y no ensancha la página en celulares.
+    <div className="grid grid-cols-1 gap-4 contain-inline-size">
+      <fieldset className="min-w-0">
         <legend className="mb-2 font-semibold">Día</legend>
         <div className="flex gap-2 overflow-x-auto p-1">
           {dias.map((d) => (
@@ -58,7 +59,7 @@ export const SelectorHora = ({ dias, elegido, alElegir }: Props) => {
         const huecos = dia.huecos.filter((h) => incluye(h.hora));
         if (huecos.length === 0) return null;
         return (
-          <fieldset key={nombre}>
+          <fieldset key={nombre} className="min-w-0">
             <legend className="mb-2 font-semibold">{nombre}</legend>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {huecos.map((h) => (

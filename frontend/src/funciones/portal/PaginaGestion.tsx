@@ -233,20 +233,20 @@ export const PaginaGestion = () => {
         </div>
 
         <dl className="grid gap-3 text-sm">
-          <div className="flex items-start gap-2.5">
-            <CalendarDays aria-hidden size={18} className="text-mar mt-0.5 shrink-0" />
-            <div>
-              <dt className="text-tenue font-medium">Fecha y hora</dt>
-              <dd className="text-base font-semibold">{textoInstante(reserva.desde, reserva.zonaHoraria)}</dd>
-            </div>
+          <div className="relative pl-7">
+            <dt className="text-tenue font-medium">
+              <CalendarDays aria-hidden size={18} className="text-mar absolute top-0.5 left-0" />
+              Fecha y hora
+            </dt>
+            <dd className="text-base font-semibold">{textoInstante(reserva.desde, reserva.zonaHoraria)}</dd>
           </div>
 
-          <div className="flex items-start gap-2.5">
-            <MapPin aria-hidden size={18} className="text-mar mt-0.5 shrink-0" />
-            <div>
-              <dt className="text-tenue font-medium">Dirección</dt>
-              <dd className="font-medium">{reserva.direccion}</dd>
-            </div>
+          <div className="relative pl-7">
+            <dt className="text-tenue font-medium">
+              <MapPin aria-hidden size={18} className="text-mar absolute top-0.5 left-0" />
+              Dirección
+            </dt>
+            <dd className="font-medium">{reserva.direccion}</dd>
           </div>
 
           <div className="border-linea grid gap-1.5 border-t pt-3">
@@ -262,18 +262,15 @@ export const PaginaGestion = () => {
               </ul>
             </dd>
           </div>
-
-          {reserva.anticipoCop > 0 && (
-            <div className="bg-ambar-claro text-ambar rounded-pieza grid gap-1 p-3">
-              <p className="font-semibold">Anticipo: {cop(reserva.anticipoCop)}</p>
-              {reserva.anticipoVenceEn && (
-                <p className="text-sm">
-                  Págalo antes del {textoInstante(reserva.anticipoVenceEn, reserva.zonaHoraria)}.
-                </p>
-              )}
-            </div>
-          )}
         </dl>
+        {reserva.anticipoCop > 0 && (
+          <div className="bg-ambar-claro text-ambar rounded-pieza grid gap-1 p-3">
+            <p className="font-semibold">Anticipo: {cop(reserva.anticipoCop)}</p>
+            {reserva.anticipoVenceEn && (
+              <p className="text-sm">Págalo antes del {textoInstante(reserva.anticipoVenceEn, reserva.zonaHoraria)}.</p>
+            )}
+          </div>
+        )}
 
         {modo === 'detalle' && (reserva.modificable || reserva.cancelable) && (
           <div className="border-linea flex flex-wrap gap-3 border-t pt-4">

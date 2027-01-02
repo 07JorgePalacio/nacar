@@ -185,8 +185,11 @@ describe('PaginaPortal', () => {
     await u.click(screen.getByRole('button', { name: 'Reservar' }));
 
     // Confirmación
-    expect(await screen.findByRole('heading', { name: 'Reserva confirmada' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Ver o cambiar mi reserva' })).toHaveAttribute('href', '/gestion');
+    expect(await screen.findByRole('heading', { name: 'Falta pagar el anticipo' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Ver o cambiar mi reserva' })).toHaveAttribute(
+      'href',
+      '/gestion?negocio=estudio-nacar',
+    );
     expect(screen.queryByText(/token-secreto/)).not.toBeInTheDocument();
 
     const llamadaReserva = llamadas.find((l) => l.ruta === '/v1/publico/estudio-nacar/reservas')!;
@@ -388,7 +391,7 @@ describe('PaginaPortal', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Fallo temporal.');
 
     await u.click(screen.getByRole('button', { name: 'Reservar' }));
-    expect(await screen.findByRole('heading', { name: 'Reserva confirmada' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Falta pagar el anticipo' })).toBeVisible();
 
     const reservas = llamadas.filter((l) => l.ruta === '/v1/publico/estudio-nacar/reservas');
     expect(reservas).toHaveLength(2);

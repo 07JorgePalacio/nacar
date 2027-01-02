@@ -139,7 +139,7 @@ export const VistaDia = ({
               </span>
               {cerrado && <span className="text-tenue text-xs font-semibold">Cerrado</span>}
             </div>
-            <div className="grid grid-cols-[3.75rem_1fr] pt-3">
+            <div className="grid grid-cols-[4.5rem_1fr] pt-3">
               <ColumnaHoras rango={rango} />
               <ColumnaTiempo
                 rango={rango}

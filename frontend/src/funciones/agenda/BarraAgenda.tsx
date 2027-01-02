@@ -134,7 +134,9 @@ export const BarraAgenda = ({
             </Boton>
           </div>
 
-          <p className="min-w-0 flex-1 text-base font-semibold">{textoRango(fecha, vista)}</p>
+          <p className="order-first min-w-0 basis-full text-base font-semibold sm:order-none sm:flex-1 sm:basis-0">
+            {textoRango(fecha, vista)}
+          </p>
 
           <input
             type="date"

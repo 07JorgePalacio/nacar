@@ -134,7 +134,7 @@ export const PanelExcepciones = ({
                     className="border-linea bg-papel rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3"
                   >
                     <div className="grid gap-1">
-                      <p className="font-semibold capitalize">{fechaTexto}</p>
+                      <p className="font-semibold first-letter:uppercase">{fechaTexto}</p>
                       <div className="flex flex-wrap items-center gap-2 text-sm">
                         <span
                           className={`rounded-full px-2.5 py-0.5 font-medium ${

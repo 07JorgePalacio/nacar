@@ -39,7 +39,7 @@ export const PasoProfesional = ({
           return (
             <label
               key={opcion.id ?? 'cualquiera'}
-              className={`rounded-pieza flex min-h-14 cursor-pointer items-center justify-between gap-3 border p-4 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${
+              className={`rounded-pieza relative flex min-h-14 cursor-pointer items-center justify-between gap-3 border p-4 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${
                 marcada ? 'border-mar bg-mar-claro/60 ring-mar ring-1' : 'border-linea bg-papel hover:border-mar/50'
               }`}
             >

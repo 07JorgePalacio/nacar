@@ -93,7 +93,7 @@ export const VistaSemana = ({
                   esHoy ? 'bg-mar-claro' : 'bg-fondo/50'
                 }`}
               >
-                <h2 className="text-sm font-bold capitalize">
+                <h2 className="text-sm font-bold first-letter:uppercase">
                   {textoFecha(d, { weekday: 'long', day: 'numeric', month: 'short' })}
                 </h2>
                 {cerrado && <span className="text-tenue text-xs font-semibold">Cerrado</span>}
@@ -168,7 +168,7 @@ export const VistaSemana = ({
                     esHoy ? 'bg-mar-claro' : ''
                   }`}
                 >
-                  <span className="text-tenue text-xs font-semibold capitalize">
+                  <span className="text-tenue text-xs font-semibold first-letter:uppercase">
                     {textoFecha(d, { weekday: 'short' })}
                   </span>
                   <span className={`text-base font-bold ${esHoy ? 'text-mar' : ''}`}>
