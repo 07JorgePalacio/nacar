@@ -38,7 +38,7 @@ import {
 } from './agendar.ts';
 import { sincronizarAvisos } from './avisos.ts';
 import { exigir } from './permisos.ts';
-import type { CitaGuardada } from './puertos/citas.ts';
+import type { CambiosCita, CitaGuardada } from './puertos/citas.ts';
 import type { Contexto, Deps, Repositorios } from './puertos/index.ts';
 
 type Entrada<T extends z.ZodType> = z.output<T>;
@@ -77,7 +77,9 @@ export const crearCasosCitas = (deps: Deps) => {
     });
     const plan = motor.planear(pedidos, d.fecha, d.hora, { ahora, enLinea: false });
     if (d.clienteId)
-      plan.conflictos.push(...(await conflictoDeCliente(repos, ctx.empresaId, d.clienteId, plan, d.excluirCitaId)));
+      plan.conflictos.push(
+        ...(await conflictoDeCliente(repos, ctx.empresaId, d.clienteId, plan, ahora, d.excluirCitaId)),
+      );
     return { plan, agenda, ahora };
   };
 
@@ -178,6 +180,7 @@ export const crearCasosCitas = (deps: Deps) => {
       await limpiarVencidas(deps, ctx.empresaId);
       return modificar(ctx, id, d.version, 'cita.actualizada', async (repos, cita) => {
         const mueve = d.fecha !== undefined || d.servicios !== undefined;
+        let cobro = { precioTotalCop: cita.precioTotalCop, anticipoCop: cita.anticipoCop };
         if (mueve) {
           if (!esMovible(cita.estado))
             throw new ErrorNegocio('CITA_CERRADA', `Una cita en estado "${cita.estado}" no se puede mover.`);
@@ -185,16 +188,20 @@ export const crearCasosCitas = (deps: Deps) => {
           exigirSinConflictos(ctx, plan.conflictos, d.forzar);
           await repos.citas.mover(id, { ...plan, servicios: asignados(plan) });
           if (d.servicios)
-            await repos.citas.actualizar(id, {
+            cobro = {
               precioTotalCop: plan.precioTotalCop,
               // Con el anticipo ya recibido no se vuelve a pedir otro.
-              ...(cita.estado === 'pendiente_anticipo' ? { anticipoCop: plan.anticipoCop } : {}),
-            });
+              anticipoCop: cita.estado === 'pendiente_anticipo' ? plan.anticipoCop : cita.anticipoCop,
+            };
         }
-        await repos.citas.actualizar(id, { notas: d.notas, precioTotalCop: d.precioTotalCop });
+        if (d.precioTotalCop !== undefined) cobro.precioTotalCop = d.precioTotalCop;
+        const cambiaCobro = d.servicios !== undefined || d.precioTotalCop !== undefined;
+        const ajuste = cambiaCobro ? ajustarCobro(cita, cobro) : {};
+        await repos.citas.actualizar(id, { notas: d.notas, ...ajuste });
+        const enFirme = ajuste.estado === 'reservada';
         return {
           accion: mueve ? 'movida' : 'editada',
-          avisos: mueve ? 'editada' : undefined,
+          avisos: enFirme ? 'creada' : mueve ? 'editada' : undefined,
           detalle: {
             campos: Object.keys(d).filter((k) => !['version', 'forzar'].includes(k)),
             desdeAnterior: cita.desde.toISOString(),
@@ -242,7 +249,7 @@ export const crearCasosCitas = (deps: Deps) => {
         });
         const conflictos = [
           ...motor.revisar(cita, { ahora, enLinea: false }),
-          ...(await conflictoDeCliente(repos, ctx.empresaId, cita.cliente.id, cita, id)),
+          ...(await conflictoDeCliente(repos, ctx.empresaId, cita.cliente.id, cita, ahora, id)),
         ];
         exigirSinConflictos(ctx, conflictos, d.forzar);
         await repos.citas.ocupar(cita);
@@ -308,6 +315,18 @@ export const crearCasosCitas = (deps: Deps) => {
 export const pedidosDe = (cita: CitaGuardada): Pedido[] =>
   cita.servicios.map((s) => ({ servicioId: s.servicioId, profesionalId: s.profesionalId, recursoIds: [] }));
 
+/** El precio nunca baja de lo pagado ni el anticipo supera el precio. Con el anticipo cubierto, la cita queda en firme. */
+const ajustarCobro = (cita: CitaGuardada, nuevo: { precioTotalCop: number; anticipoCop: number }): CambiosCita => {
+  if (nuevo.precioTotalCop < cita.pagadoCop)
+    throw new ErrorNegocio('REGLA_NEGOCIO', 'El precio no puede ser menor que lo ya pagado. Anula primero el pago.');
+  const anticipoCop = Math.min(nuevo.anticipoCop, nuevo.precioTotalCop);
+  const enFirme = cita.estado === 'pendiente_anticipo' && cita.pagadoCop >= anticipoCop;
+  return {
+    precioTotalCop: nuevo.precioTotalCop,
+    anticipoCop,
+    ...(enFirme ? { estado: 'reservada', anticipoVenceEn: null } : {}),
+  };
+};
 /** Mover sin cambiar servicios conserva lo pactado: precios y si la clienta pidió a esa persona. */
 export const conservar = (plan: Plan, cita: CitaGuardada): Plan => ({
   ...plan,

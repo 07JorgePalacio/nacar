@@ -65,7 +65,7 @@ export const crearRepoBloqueos = (db: Db): RepoBloqueos => ({
   },
 
   async eliminar(empresaId, id) {
-    await db.deleteFrom('ocupaciones').where('bloqueo_id', '=', id).execute();
+    // La ocupación se borra en cascada, solo si el bloqueo es de esta empresa.
     const r = await db
       .deleteFrom('bloqueos')
       .where('empresa_id', '=', empresaId)

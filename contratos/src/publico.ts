@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Celular, Correo, Fecha, Hora, Id, Nombre, Slug, entrada, salida } from './comun.ts';
+import { Celular, Correo, Fecha, Hora, Id, Nombre, Slug, Version, entrada, salida } from './comun.ts';
 import { EstadoCita } from './citas.ts';
 import { Nicho } from './servicios.ts';
 
@@ -85,6 +85,6 @@ export const ReservaCreada = salida({
 export const CanjearEnlace = entrada({ token: z.string().min(20).max(200) });
 /** Horas libres para mover la reserva abierta. */
 export const ConsultaHuecosGestion = entrada({ desde: Fecha, hasta: Fecha });
-export const MoverReserva = entrada({ version: z.int().min(1), fecha: Fecha, hora: Hora });
-export const CancelarReserva = entrada({ version: z.int().min(1), motivo: z.string().trim().max(300).default('') });
+export const MoverReserva = entrada({ version: Version, fecha: Fecha, hora: Hora });
+export const CancelarReserva = entrada({ version: Version, motivo: z.string().trim().max(300).default('') });
 export const PedirEnlace = entrada({ celular: Celular });

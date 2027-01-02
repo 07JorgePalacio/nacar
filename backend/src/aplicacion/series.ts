@@ -53,7 +53,7 @@ export const crearCasosSeries = (deps: Deps) => {
     const planes: { fecha: string; plan: Plan }[] = [];
     for (const fecha of fechas) {
       const plan = motor.planear(pedidos, fecha, d.hora, { ahora, enLinea: false });
-      plan.conflictos.push(...(await conflictoDeCliente(repos, ctx.empresaId, d.clienteId, plan)));
+      plan.conflictos.push(...(await conflictoDeCliente(repos, ctx.empresaId, d.clienteId, plan, ahora)));
       planes.push({ fecha, plan });
     }
     return { planes, agenda, ahora };

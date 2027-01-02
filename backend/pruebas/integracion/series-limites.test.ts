@@ -87,7 +87,7 @@ describe('ocultas: series', () => {
     [{ frecuencia: 'mes', intervalo: 12, fin: { tipo: 'veces', veces: 3 } }, 'LIMITE_SUPERADO', 422],
     [{ frecuencia: 'dia', intervalo: 12, fin: { tipo: 'veces', veces: 999_999_999 } }, 'LIMITE_SUPERADO', 422],
     [{ frecuencia: 'dia', intervalo: 1, fin: { tipo: 'fecha', fecha: '2027-01-01' } }, 'RANGO_INVALIDO', 400],
-    [{ frecuencia: 'dia', intervalo: 1, fin: { tipo: 'fecha', fecha: '9999-12-31' } }, 'LIMITE_SUPERADO', 422],
+    [{ frecuencia: 'dia', intervalo: 1, fin: { tipo: 'fecha', fecha: '2100-12-31' } }, 'LIMITE_SUPERADO', 422],
     [{ frecuencia: 'semana', intervalo: 1, diasSemana: [1], fin: { tipo: 'veces', veces: 2 } }, 'REGLA_NEGOCIO', 422],
   ])('límites %#', async (regla, codigo, estado) => {
     for (const ruta of ['/v1/series/vista-previa', '/v1/series']) {

@@ -387,7 +387,7 @@ export const crearCasosPublico = (deps: Deps) => {
         const plan = conservar(motor.planear(pedidos, d.fecha, d.hora, { ahora, enLinea: true }), tomada);
         const conflictos = conflictosPublicos([
           ...plan.conflictos,
-          ...(await conflictoDeCliente(repos, sesion.empresaId, tomada.cliente.id, plan, tomada.id)),
+          ...(await conflictoDeCliente(repos, sesion.empresaId, tomada.cliente.id, plan, ahora, tomada.id)),
         ]);
         exigirSinConflictos(null, conflictos, false);
         await repos.citas.mover(tomada.id, { ...plan, servicios: asignados(plan) });

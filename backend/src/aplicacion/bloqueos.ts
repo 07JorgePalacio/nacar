@@ -37,12 +37,16 @@ export const crearCasosBloqueos = (deps: Deps) => {
           throw new ErrorNegocio('REFERENCIA_INVALIDA', 'El recurso no existe o está inactivo.');
         const sede = await repos.sedes.porId(ctx.empresaId, recurso.sedeId);
         if (!sede) throw new ErrorNegocio('REFERENCIA_INVALIDA', 'La sede del recurso no existe.');
+        const desde = aInstante(d.fecha, d.desde, sede.zonaHoraria);
+        const hasta = aInstante(d.fecha, d.hasta, sede.zonaHoraria);
+        if (hasta <= desde)
+          throw new ErrorNegocio('REGLA_NEGOCIO', 'Ese tramo no existe ese día por el cambio de hora.');
         return repos.bloqueos.insertar({
           empresaId: ctx.empresaId,
           sedeId: recurso.sedeId,
           recursoId: recurso.id,
-          desde: aInstante(d.fecha, d.desde, sede.zonaHoraria),
-          hasta: aInstante(d.fecha, d.hasta, sede.zonaHoraria),
+          desde,
+          hasta,
           motivo: d.motivo,
           creadoPor: ctx.usuarioId,
         });

@@ -216,7 +216,7 @@ export const crearRepoCitas = (db: Db): RepoCitas => {
     },
     liberar,
     ocupar: (cita) => ocupar(cita.id, cita.servicios),
-    async cruceDeCliente(empresaId, clienteId, x, excluirCitaId) {
+    async cruceDeCliente(empresaId, clienteId, x, excluirCitaId, ahora) {
       const otra = await db
         .selectFrom('citas')
         .select('id')
@@ -225,6 +225,13 @@ export const crearRepoCitas = (db: Db): RepoCitas => {
         .where('estado', 'not in', LIBRES)
         .where('desde', '<', x.hasta)
         .where('hasta', '>', x.desde)
+        .where((eb) =>
+          eb.or([
+            eb('estado', '<>', 'pendiente_anticipo'),
+            eb('anticipo_vence_en', 'is', null),
+            eb('anticipo_vence_en', '>', ahora),
+          ]),
+        )
         .$if(excluirCitaId !== null, (q) => q.where('id', '<>', excluirCitaId!))
         .executeTakeFirst();
       return otra?.id ?? null;
