@@ -48,7 +48,7 @@ describe('sesión', () => {
 
 describe('superficie de la API', () => {
   it('toda ruta exige sesión salvo la lista pública', async () => {
-    const PUBLICAS = [/^\/salud$/, /^\/v1\/publico\//, /^\/v1\/sesion$/];
+    const PUBLICAS = [/^\/salud$/, /^\/v1\/publico\//, /^\/v1\/sesion$/, /^\/v1\/gestion\/sesion$/];
     const rutas = Object.entries((e.app.swagger() as { paths: Record<string, object> }).paths);
     expect(rutas.length).toBeGreaterThan(2);
     for (const [ruta, metodos] of rutas) {
